@@ -68,12 +68,11 @@ export default function App() {
           src="/intro.gif"
           alt=""
           onLoad={() => setIntroLoaded(true)}
-          onError={() => setIntroError(true)}
+          onError={() => {
+            setIntroError(true);
+            setShowIntro(false);
+          }}
         />
-        {introError && <p className="intro-caption">The introduction animation could not be loaded.</p>}
-        <button className="intro-skip" type="button" onClick={() => setShowIntro(false)}>
-          Continue to notes
-        </button>
       </section>
     );
   }
@@ -121,6 +120,11 @@ export default function App() {
       </section>
 
       <main>
+        {introError && (
+          <p className="intro-error" role="status">
+            The intro animation could not be loaded. Showing the notes instead.
+          </p>
+        )}
         <h1>Web Application Security</h1>
         {selectedTopic && (
           <button className="all-topics" type="button" onClick={() => setSelectedTopic(null)}>
