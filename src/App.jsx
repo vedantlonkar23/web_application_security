@@ -1,5 +1,7 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { topics, words } from "./data.js";
+
+const INTRO_DURATION_MS = 13100;
 
 function Topic({ t }) {
   return (
@@ -47,27 +49,28 @@ function Topic({ t }) {
 
 export default function App() {
   const [showIntro, setShowIntro] = useState(true);
+  const [introLoaded, setIntroLoaded] = useState(false);
   const [introError, setIntroError] = useState(false);
   const [selectedTopic, setSelectedTopic] = useState(null);
 
+  useEffect(() => {
+    if (!showIntro || !introLoaded) return undefined;
+
+    const timeoutId = window.setTimeout(() => setShowIntro(false), INTRO_DURATION_MS);
+    return () => window.clearTimeout(timeoutId);
+  }, [showIntro, introLoaded]);
+
   if (showIntro) {
     return (
-      <section className="intro" aria-label="Introduction video">
-        <video
-          className="intro-video"
-          src="/intro.mp4"
-          autoPlay
-          muted
-          playsInline
-          controls
-          onEnded={() => setShowIntro(false)}
+      <section className="intro" aria-label="Introduction animation">
+        <img
+          className="intro-gif"
+          src="/intro.gif"
+          alt=""
+          onLoad={() => setIntroLoaded(true)}
           onError={() => setIntroError(true)}
         />
-        <p className="intro-caption">
-          {introError
-            ? "Video "
-            : ""}
-        </p>
+        {introError && <p className="intro-caption">The introduction animation could not be loaded.</p>}
         <button className="intro-skip" type="button" onClick={() => setShowIntro(false)}>
           Continue to notes
         </button>

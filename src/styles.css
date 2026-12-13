@@ -6,10 +6,11 @@ body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 system-ui,-ap
 nav{position:sticky;top:0;z-index:5;display:flex;gap:8px;overflow-x:auto;padding:10px 14px;min-height:56px;background:var(--card);border-bottom:1px solid var(--line)}
 nav a,nav button{flex:none;text-decoration:none;color:var(--ink);background:var(--soft);padding:7px 14px;border-radius:99px;font:600 14px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;border:1px solid var(--mute);cursor:pointer}
 nav button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
-.intro{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;background:#090d18;color:#f2f5ff;text-align:center}
-.intro-video{display:block;width:min(100%,1100px);max-height:78vh;background:#000;object-fit:contain}
+.intro{position:relative;width:100%;height:100vh;height:100dvh;min-height:100vh;min-height:100svh;overflow:hidden;background:#090d18;color:#f2f5ff;text-align:center}
+.intro-gif{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover;object-position:center}
 .intro-caption{margin:0;color:#c1c9dc;font-size:14px}
 .intro-skip,.all-topics{padding:9px 16px;border:0;border-radius:8px;background:#2f6df6;color:#fff;font:600 15px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;cursor:pointer}
+.intro-skip{position:absolute;left:50%;bottom:max(20px,calc(env(safe-area-inset-bottom) + 12px));transform:translateX(-50%);background:rgba(22,32,58,.88);border:1px solid rgba(255,255,255,.7);white-space:nowrap}
 .intro-skip:focus-visible,.all-topics:focus-visible{outline:3px solid #fff;outline-offset:3px}
 .topic-links{padding:28px 16px 24px;background:linear-gradient(180deg,#111a34 0 52%,var(--bg) 52%)}
 .topic-links-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;max-width:940px;margin:0 auto}
