@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { topics, words } from "./data.js";
 
 function Topic({ t }) {
@@ -45,55 +46,117 @@ function Topic({ t }) {
 }
 
 export default function App() {
+  const [showIntro, setShowIntro] = useState(true);
+  const [introError, setIntroError] = useState(false);
+  const [selectedTopic, setSelectedTopic] = useState(null);
+
+  if (showIntro) {
+    return (
+      <section className="intro" aria-label="Introduction video">
+        <video
+          className="intro-video"
+          src="/intro.mp4"
+          autoPlay
+          muted
+          playsInline
+          controls
+          onEnded={() => setShowIntro(false)}
+          onError={() => setIntroError(true)}
+        />
+        <p className="intro-caption">
+          {introError
+            ? "Video "
+            : ""}
+        </p>
+        <button className="intro-skip" type="button" onClick={() => setShowIntro(false)}>
+          Continue to notes
+        </button>
+      </section>
+    );
+  }
+
   return (
     <>
       <nav>
-        {topics.map((t) => <a key={t.id} href={`#${t.id}`}>{t.short}</a>)}
-        <a href="#compare">Compare</a>
-        <a href="#words">Words</a>
+        {topics.map((t) => (
+          <button
+            key={t.id}
+            type="button"
+            aria-pressed={selectedTopic === t.id}
+            onClick={() => setSelectedTopic(t.id)}
+          >
+            {t.short}
+          </button>
+        ))}
+        {selectedTopic ? (
+          <button type="button" onClick={() => setSelectedTopic(null)}>All topics</button>
+        ) : (
+          <>
+            <a href="#compare">Compare</a>
+            <a href="#words">Words</a>
+          </>
+        )}
       </nav>
 
       <section className="topic-links" aria-label="Jump to a security topic">
         <div className="topic-links-grid">
           {topics.map((t) => (
-            <a key={t.id} className="topic-link" href={`#${t.id}`} style={{ "--c": t.color }}>
+            <button
+              key={t.id}
+              type="button"
+              className="topic-link"
+              style={{ "--c": t.color }}
+              aria-pressed={selectedTopic === t.id}
+              onClick={() => setSelectedTopic(t.id)}
+            >
               <span className="topic-link-icon" aria-hidden="true">{t.icon}</span>
               <span className="topic-link-title">{t.cardTitle}</span>
               <span className="topic-link-description">{t.cardLine}</span>
-            </a>
+            </button>
           ))}
         </div>
       </section>
 
       <main>
         <h1>Web Application Security</h1>
+        {selectedTopic && (
+          <button className="all-topics" type="button" onClick={() => setSelectedTopic(null)}>
+            Show all topics
+          </button>
+        )}
         <p className="muted">
           Easy notes to read along with the presentation. Almost every attack here comes from two
           mistakes: the site trusts what users type, or it doesn’t protect the “logged in” session.
         </p>
 
-        {topics.map((t) => <Topic key={t.id} t={t} />)}
+        {topics
+          .filter((t) => selectedTopic === null || t.id === selectedTopic)
+          .map((t) => <Topic key={t.id} t={t} />)}
 
-        <h2 id="compare" className="sec">Quick comparison</h2>
-        <div className="cmp-grid">
-          {topics.map((t) => (
-            <div key={t.id} className="cmp" style={{ "--c": t.color }}>
-              <b>{t.title}</b>
-              <p><span>Hits:</span> {t.hits}</p>
-              <p><span>Why:</span> {t.why}</p>
-              <p><span>Defense:</span> {t.defense}</p>
+        {selectedTopic === null && (
+          <>
+            <h2 id="compare" className="sec">Quick comparison</h2>
+            <div className="cmp-grid">
+              {topics.map((t) => (
+                <div key={t.id} className="cmp" style={{ "--c": t.color }}>
+                  <b>{t.title}</b>
+                  <p><span>Hits:</span> {t.hits}</p>
+                  <p><span>Why:</span> {t.why}</p>
+                  <p><span>Defense:</span> {t.defense}</p>
+                </div>
+              ))}
             </div>
-          ))}
-        </div>
-        <p className="takeaway">
-          Never trust raw user input. Encode data before showing it. Check state-changing requests
-          with CSRF tokens. Protect session cookies with HTTPS and HttpOnly.
-        </p>
+            <p className="takeaway">
+              Never trust raw user input. Encode data before showing it. Check state-changing requests
+              with CSRF tokens. Protect session cookies with HTTPS and HttpOnly.
+            </p>
 
-        <h2 id="words" className="sec">Words you’ll hear</h2>
-        <dl>
-          {words.map(([a, b]) => <div key={a}><dt>{a}</dt><dd>{b}</dd></div>)}
-        </dl>
+            <h2 id="words" className="sec">Words you’ll hear</h2>
+            <dl>
+              {words.map(([a, b]) => <div key={a}><dt>{a}</dt><dd>{b}</dd></div>)}
+            </dl>
+          </>
+        )}
 
         <footer>For learning in a safe test setup only. Never test sites you don’t own or have permission to test.</footer>
       </main>
